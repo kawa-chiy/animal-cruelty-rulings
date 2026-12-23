@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>동물학대 판결 경향</title>
+<title>동물학대 판결 DB | 동물자유연대</title>
 <meta name="claude:search" content="동물보호법 위반 동물학대 판결의 연도별 건수, 처벌 수준, 학대유형별 형량을 보여 주는 대시보드와 개별 판례 검색 페이지입니다. 필터로 기간·학대유형·동물종류를 고르고, 판례 목록에서 사건을 눌러 사건내용과 주문 요지, 심급 연결을 확인합니다. 판례 데이터베이스, 판결 통계 대시보드 형태입니다.">
 <style>
 /* VOICE: 차분하고 신뢰감 있는 공익 보고서, 숫자는 정확하게
@@ -18,14 +18,18 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--navy);color:#fff}
-header h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+header{background:var(--navy);color:#fff;word-break:keep-all}
+.top{position:sticky;top:0;z-index:6;background:var(--navy);color:#fff;padding:0 max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.18)}
+.top .wrap{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.2;white-space:nowrap}
+.top span{font-size:14px;color:#cfe0f5;white-space:nowrap}
+header h2{font-size:clamp(24px,3.2vw,36px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
 header p{margin:0;color:#cfe0f5;max-width:70ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}
 .kpi{background:rgba(255,255,255,.08);border-radius:10px;padding:14px 16px}
 .kpi b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.1}
 .kpi span{font-size:14px;color:#cfe0f5}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;padding:0 max(5vw,16px)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:61px;background:var(--bg);z-index:5;padding:0 max(5vw,16px)}
 nav a{padding:14px 18px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;min-height:44px}
 nav a[aria-current=page]{color:var(--ink);border-color:var(--org)}
 .filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:20px}
@@ -73,8 +77,9 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="top"><div class="wrap"><h1>동물학대 판결 DB</h1><span>동물자유연대</span></div></div>
 <header class="band"><div class="wrap">
-<h1 id="headline">동물학대 판결 경향</h1>
+<h2 id="headline">판결 경향</h2>
 <p id="lede">판결 데이터를 불러오는 중입니다.</p>
 <div class="kpis" id="kpis"></div>
 </div></header>
