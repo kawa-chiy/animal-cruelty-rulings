@@ -4,37 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동물학대 판결 DB | 동물자유연대</title>
-<meta name="claude:search" content="동물보호법 위반 동물학대 판결의 연도별 건수, 처벌 수준, 학대유형별 형량을 보여 주는 대시보드와 개별 판례 검색 페이지입니다. 필터로 기간·학대유형·동물종류를 고르고, 판례 목록에서 사건을 눌러 사건내용과 주문 요지, 심급 연결을 확인합니다. 판례 데이터베이스, 판결 통계 대시보드 형태입니다.">
 <style>
-/* VOICE: 차분하고 신뢰감 있는 공익 보고서, 숫자는 정확하게
-   IDEA: 판결문 표지처럼 남색 머리띠 아래 핵심 수치, 이어서 통계 지면
-   PICTURE: 연도별 판결 수 누적 막대가 첫 화면의 중심
-   COLOUR and TYPE: 동물자유연대 남색·주황·청록, 맑은 고딕
-   LAYOUT: 머리띠(제목·핵심 수치) → 탭 → 필터 한 줄 → 차트 격자 / 판례 표 */
-:root{color-scheme:light dark;--navy:#03428E;--org:#F37021;--teal:#00ABB0;--gray:light-dark(#A7AFB8,#5d6670);
---bg:light-dark(#ffffff,#0d1724);--panel:light-dark(#f4f6f9,#142236);--ink:light-dark(#17202b,#e8edf3);--mute:light-dark(#5a6573,#9fb0c2);--line:light-dark(#dde3ea,#24364d);--gap:light-dark(#ffffff,#0d1724)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+ :root{color-scheme:light;--navy:#03428E;--org:#F37021;--teal:#00ABB0;--gray:#A7AFB8;--bg:#fff;--panel:#f1f5fa;--ink:#17202b;--mute:#566273;--line:#d6dee8;--gap:#fff;--accent:#F37021}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--navy);color:#fff;word-break:keep-all}
-.top{position:sticky;top:0;z-index:6;background:var(--navy);color:#fff;padding:0 max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.18)}
-.top .wrap{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top h1{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.2;white-space:nowrap}
-.top span{font-size:14px;color:#cfe0f5;white-space:nowrap}
-header h2{font-size:clamp(24px,3.2vw,36px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
-header p{margin:0;color:#cfe0f5;max-width:70ch}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}
-.kpi{background:rgba(255,255,255,.08);border-radius:10px;padding:14px 16px}
-.kpi b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.1}
-.kpi span{font-size:14px;color:#cfe0f5}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:61px;background:var(--bg);z-index:5;padding:0 max(5vw,16px)}
-nav a{padding:14px 18px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;min-height:44px}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--org)}
-.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:20px}
-label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
-select,input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+.band,.top{padding-inline:max(5vw,16px)}
+.wrap{max-width:1190px;margin:auto}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap,nav,h1,.switch,.charthead{display:flex;align-items:center}
+.top .wrap,.charthead{justify-content:space-between}
+h1{margin:0;font-size:clamp(19px,2vw,25px);gap:10px;color:var(--navy);letter-spacing:-.055em}
+h1 svg{width:32px}
+nav{gap:clamp(20px,3.5vw,54px)}
+nav a{padding:21px 0 17px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:4px solid transparent}
+nav a[aria-current],nav a:hover{color:var(--navy);border-color:currentColor}
+header{background:var(--navy);color:white;padding-block:clamp(26px,3.2vw,46px);position:relative;overflow:hidden}
+.waves{position:absolute;right:0;bottom:0;width:58%;height:100%;pointer-events:none}
+header .wrap{position:relative}
+#period{color:#fff;font-weight:700;display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:15px;letter-spacing:.02em}
+#period:before{content:"";width:42px;height:3px;background:var(--accent)}
+header h2{font-size:clamp(27px,4.2vw,58px);letter-spacing:-.055em;line-height:1.2;margin:0}
+header strong{color:#fff;box-shadow:inset 0 -.14em var(--accent)}
+header p{margin:12px 0 0;color:#cfe0f5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:30px 0 34px}
+.kpi{display:flex;flex-direction:column-reverse;gap:5px}
+.kpi+.kpi{border-left:1px solid var(--line);padding-left:clamp(20px,4vw,64px)}
+.kpi b{font-size:clamp(36px,4.6vw,62px);letter-spacing:-.055em;line-height:1.1;color:var(--navy)}
+.kpi span{font-weight:700}
+.kpi+.kpi span:before{display:inline-block;content:"";width:11px;height:11px;border-radius:50%;background:var(--teal);margin-right:8px}
+.kpi:nth-child(3) span:before{background:var(--org)}
+.kpi:nth-child(4) span:before{background:var(--navy)}
+.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.f{display:grid;gap:4px}
+select,input[type=search]{font:inherit;min-height:44px;border:1px solid #94a3b5;border-radius:6px;background:white;padding:6px 14px;color:var(--ink)}
+select{min-width:100px}#fa,#ft{min-width:150px}
+input[type=checkbox]{accent-color:var(--navy);width:17px;height:17px}
+#reset{margin-left:auto;border:none;font-weight:bold;display:flex;align-items:center;gap:6px}
+#reset svg{width:19px}
+button:hover:not(:disabled){background:var(--panel)}
+button:disabled{opacity:.55;cursor:default}
+.switch{border-radius:7px;border:1px solid #94a3b5;overflow:hidden}
+.switch button{border:0;border-radius:0;min-height:36px;font-size:14px;font-weight:700;padding:5px 20px}
+.switch button[aria-pressed=true]{background:var(--navy)}
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{background:var(--navy);color:white}
+.charthead{flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.grid .card,#v-cases,#v-about{border:1px solid var(--line);background:white;border-radius:12px;padding:clamp(16px,2vw,28px)}
+.grid .card h2{font-size:clamp(19px,1.9vw,25px);letter-spacing:-.045em}
+.grid .card .sub{margin-bottom:18px}
+.grid .bar{height:18px;gap:1px}
+.grid .bar>div{border-radius:2px}
+.grid .bar>div[style^="width:0%;"]{display:none}
+.grid .rows{gap:14px}
+main{padding-bottom:36px}
+footer{padding-block:24px}
+#v-about{margin-top:24px}
+#v-about h2{margin-top:0}
+#v-about p{max-width:72ch}
+#caseCount{font-weight:bold;font-size:16px}
+#v-cases label.f{flex:1}
+#v-cases input{min-width:0}
+#v-cases table{overflow-wrap:anywhere}
+@media(max-width:760px){
+.top .wrap{flex-direction:column;align-items:start;padding-top:12px}
+nav{width:100%;justify-content:space-between}
+nav a{font-size:15px;padding:12px 0 9px}
+.kpis{grid-template-columns:1fr 1fr;gap:20px 0;padding:22px 0}
+.kpi:nth-child(3){border:none;padding:0}
+.kpi span{font-size:14px}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#filters select{min-width:0;width:100%;padding-inline:8px}
+#filters .chk{gap:2px;font-size:13px}
+.waves{opacity:.35}
+.switch button{padding-inline:12px}
+.grid .fig{height:225px}
+#v-cases label.f{flex-basis:100%}
+#period{font-size:13px}
+.grid .card .sub,.grid .legend{font-size:13px}
+.grid .row{font-size:13px}
+.stack tr{border-bottom:1px solid var(--line)}
+}
 input[type=search]{min-width:min(320px,100%)}
 .chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
 :focus-visible{outline:3px solid var(--org);outline-offset:2px}
@@ -77,35 +125,36 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="top"><div class="wrap"><h1>동물학대 판결 DB</h1><span>동물자유연대</span></div></div>
-<header class="band"><div class="wrap">
+<div class="top"><div class="wrap"><h1><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 5Q9 4 16 8Q23 4 30 5V26Q23 25 16 29Q9 25 2 26Z M16 8V29 M6 11l6 2m-6 3 6 2m8-5 6-2m-6 7 6-2"/></svg>동물학대 판결 DB</h1>
+<nav aria-label="보기 전환"><a href="#trend" id="t-trend">판결 경향</a><a href="#cases" id="t-cases">판례 찾기</a><a href="#about" id="t-about">DB 소개</a></nav></div></div>
+<header class="band"><svg class="waves" viewBox="0 0 760 270" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#00ABB0" stroke-opacity=".45" stroke-width="1"><path d="M0 320 C300 -50 335 400 780 12"/><path d="M0 327 C300 -26 335 409 780 28"/><path d="M0 334 C300 -2 335 418 780 44"/><path d="M0 341 C300 22 335 427 780 60"/><path d="M0 348 C300 46 335 436 780 76"/><path d="M0 355 C300 70 335 445 780 92"/><path d="M0 362 C300 94 335 454 780 108"/><path d="M0 369 C300 118 335 463 780 124"/><path d="M0 376 C300 142 335 472 780 140"/><path d="M0 383 C300 166 335 481 780 156"/><path d="M0 390 C300 190 335 490 780 172"/></svg>
+<div class="wrap"><div id="period">동물자유연대 · 판결 분석</div>
 <h2 id="headline">판결 경향</h2>
 <p id="lede">판결 데이터를 불러오는 중입니다.</p>
-<div class="kpis" id="kpis"></div>
 </div></header>
-<nav aria-label="보기 전환"><a href="#trend" id="t-trend">판결 경향</a><a href="#cases" id="t-cases">판례 찾기</a></nav>
-
 <main class="band"><div class="wrap">
-<div class="filters">
-<label class="f">시작 연도<select id="y0"></select></label>
-<label class="f">끝 연도<select id="y1"></select></label>
-<label class="f">학대유형<select id="ft"><option value="">전체</option><option>죽임</option><option>상해</option><option>신체적 고통</option><option>방치</option></select></label>
-<label class="f">동물종류<select id="fa"><option value="">전체</option><option>개</option><option>고양이</option><option value="기타">기타·복수</option></select></label>
-<label class="chk"><input type="checkbox" id="fx"> 기타 사건 판례 포함</label>
+<div class="kpis" id="kpis"></div>
+<div class="filters" id="filters" hidden>
+<label class="f"><select aria-label="시작 연도" id="y0"></select></label>
+<label class="f"><select aria-label="끝 연도" id="y1"></select></label>
+<label class="f"><select aria-label="학대유형" id="ft"><option value="">학대 유형 전체</option><option>죽임</option><option>상해</option><option>신체적 고통</option><option>방치</option></select></label>
+<label class="f"><select aria-label="동물종류" id="fa"><option value="">동물 종류 전체</option><option>개</option><option>고양이</option><option value="기타">기타·복수</option></select></label>
+<label class="chk"><input type="checkbox" id="fx"> 기타 사건 포함</label>
+<button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>초기화</button>
 </div>
 
 <section id="v-trend">
 <div class="grid">
-<div class="card wide"><h2>연도별 판결 수와 처벌 구성</h2><p class="sub">사건 단위(1·2·3심을 한 건으로 묶고 최종 선고 연도 기준)</p>
+<div class="card wide"><div class="charthead"><h2>연도별 판결 수와 처벌 구성</h2><div class="switch" role="group" aria-label="연도별 그래프 표시 단위"><button id="count" aria-pressed="true">건수</button><button id="ratio" aria-pressed="false">비율</button></div></div><p class="sub">사건 단위(1·2·3심을 한 건으로 묶고 최종 선고 연도 기준)</p>
 <div class="legend" id="lg"></div><div class="fig"><svg id="yearSvg" role="img" aria-label="연도별 판결 수 누적 막대"></svg></div>
 <p class="note" id="yearNote"></p></div>
-<div class="card"><h2>학대유형별 처벌 구성</h2><p class="sub">유형마다 실형·집행유예·벌금·무죄 비율<span class="est" id="typeEst" hidden>1유형 세분은 임시 추정</span></p><div class="rows" id="typeRows"></div></div>
-<div class="card"><h2>동물종류별 판결 수</h2><p class="sub">사건 단위</p><div class="rows" id="animalRows"></div></div>
-<div class="card wide"><h2>학대방법별 처벌 구성</h2><p class="sub">동물보호법 제10조 학대금지행위 기준 · 한 사건에 여러 방법이 있으면 각각 셈</p><div class="rows" id="methRows"></div></div>
+<div class="card"><h2>학대 유형별 처벌 구성</h2><p class="sub">유형마다 실형·집행유예·벌금·무죄 비율<span class="est" id="typeEst" hidden>1유형 세분은 임시 추정</span></p><div class="rows" id="typeRows"></div></div>
+<div class="card"><h2>동물 종류별 판결 수</h2><p class="sub">사건 단위</p><div class="rows" id="animalRows"></div></div>
+<div class="card wide"><h2>학대 방법별 처벌 구성</h2><p class="sub">동물보호법 제10조 학대금지행위 기준 · 한 사건에 여러 방법이 있으면 각각 셈</p><div class="rows" id="methRows"></div></div>
 <div class="card"><h2>벌금액 분포</h2><p class="sub" id="fineSub"></p><div class="rows" id="fineRows"></div></div>
 <div class="card"><h2>징역 기간 분포</h2><p class="sub" id="prisonSub"></p><div class="legend"><span><i style="background:var(--navy)"></i>실형</span><span><i style="background:var(--org)"></i>집행유예</span></div><div class="rows" id="prisonRows"></div></div>
 </div>
-<p class="note">형량은 판결 DB의 벌금액·징역·집행유예 숫자 열 기준입니다. 다른 죄와 함께 선고된 경우 전체 형이며, 피고인이 여럿이면 가장 무거운 형, 원심파기 시 파기 후 형, 항소·상고기각 시 원심 형을 썼습니다. 모든 수치는 사용 전 검산이 필요합니다.</p>
+<p class="note">형량은 판결 DB의 벌금액·징역·집행유예 숫자 열 기준입니다. 다른 죄와 함께 선고된 경우 전체 형이며, 피고인이 여럿이면 가장 무거운 형, 원심파기 시 파기 후 형, 항소·상고기각 시 원심 형을 썼습니다.</p>
 </section>
 
 <section id="v-cases" hidden>
@@ -115,6 +164,10 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 <div class="scroll"><table class="stack"><thead><tr><th>선고일</th><th>법원</th><th>사건번호</th><th>동물</th><th>학대유형</th><th>처벌</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="pager"><button id="prev">이전</button><span id="pg"></span><button id="next">다음</button></div>
 </section>
+<section id="v-about" hidden><h2>동물자유연대 동물학대 판결 DB</h2>
+<p>동물자유연대가 수집한 판결서를 바탕으로 동물학대 사건에서 법원이 어떤 판단을 내렸는지 살펴볼 수 있습니다. 수록 범위는 판결서 확보 상황에 따라 달라지므로 연도별 수치를 전체 사건 발생 건수로 해석하기 어렵습니다.</p>
+<h3>통계 읽는 법</h3><p>판결 경향은 같은 사건의 여러 심급을 한 건으로 묶어 최종 선고 연도에 따라 집계합니다. 비율의 분모에는 무죄와 형량 미확인 사건도 포함됩니다. 한 사건에 여러 학대 방법이 있으면 각 방법에 한 번씩 집계합니다.</p>
+<h3>판례 찾기</h3><p>사건번호나 법원, 사건 내용으로 검색하고 결과를 선택하면 판결 내용과 수록된 다른 심급을 확인할 수 있습니다. 원문은 비실명 처리를 확인한 판결서에 한해 제공합니다.</p></section>
 </div></main>
 
 <dialog id="dlg"><div class="dh"><h3 id="dTitle"></h3><p id="dSub"></p></div><div class="db" id="dBody"></div>
@@ -136,7 +189,7 @@ function year(r){return +String(r.date).slice(0,4)}
 function filtered(finalOnly){const y0=+$('y0').value,y1=+$('y1').value,t=$('ft').value,a=$('fa').value,x=$('fx').checked;
  return ALL.filter(r=>(!finalOnly||r.final)&&(x||r.tab==='학대')&&year(r)>=y0&&year(r)<=y1&&(!t||r.type===t)&&(!a||animalKey(r.animal)===a))}
 const tip=$('tip');
-function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(ev.clientX+12,innerWidth-w-8)+'px';tip.style.top=(ev.clientY+12)+'px'}
+function showTip(ev,html){tip.innerHTML=esc(html).replaceAll("&lt;br&gt;","<br>");tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(ev.clientX+12,innerWidth-w-8)+'px';tip.style.top=(ev.clientY+12)+'px'}
 document.addEventListener('pointermove',ev=>{const t=ev.target.closest('[data-tip]');if(t)showTip(ev,t.dataset.tip);else tip.style.display='none'});
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 function stackRow(label,counts,total){const segs=CATS.filter(([k])=>counts[k]).map(([k,c])=>`<div style="width:${counts[k]/total*100}%;background:${c}" data-tip="${esc(label)} · ${k} ${counts[k]}건 (${pct(counts[k],total)}%)"></div>`).join('');
@@ -144,28 +197,30 @@ function stackRow(label,counts,total){const segs=CATS.filter(([k])=>counts[k]).m
 function barRow(label,n,max,c,extra=''){return `<div class="row"><span>${esc(label)}</span><div class="bar"><div style="width:${max?n/max*100:0}%;background:${c}" data-tip="${esc(label)} · ${n}건${extra}"></div></div><span class="n">${n}건</span></div>`}
 function median(a){if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
 
-function drawYear(rows){const s=$('yearSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+let ratio=false,ready=false;
+function drawYear(rows){const s=$('yearSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!ready)return;
  const y0=+$('y0').value,y1=+$('y1').value,ys=[];for(let y=y0;y<=y1;y++)ys.push(y);
  const data=ys.map(y=>{const c={};rows.filter(r=>year(r)===y).forEach(r=>{const k=cat(r.eff,r);c[k]=(c[k]||0)+1});return{y,c,t:Object.values(c).reduce((a,b)=>a+b,0)}});
- const max=Math.max(5,...data.map(d=>d.t)),top=Math.ceil(max/20)*20,L=34,B=26,T=10,ph=H-B-T,bw=(W-L)/ys.length,gap=Math.max(2,bw*.25);
+ const max=Math.max(5,...data.map(d=>d.t)),top=ratio?100:Math.ceil(max/20)*20,L=34,B=26,T=10,ph=H-B-T,bw=(W-L)/ys.length,gap=Math.max(2,bw*.22,bw-72);
  const yy=v=>T+ph-v/top*ph;let g='';
- for(let i=0;i<=4;i++){const v=top/4*i;g+=`<line x1="${L}" x2="${W}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`}
- const every=W<520?5:ys.length>16?2:1;
+ for(let i=0;i<=4;i++){const v=top/4*i;g+=`<line x1="${L}" x2="${W}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}${ratio?'%':''}</text>`}
+ const every=Math.max(1,Math.ceil(ys.length*42/(W-L)));
  data.forEach((d,i)=>{const x=L+i*bw+gap/2,w=bw-gap;let acc=0;const tipTxt=`${d.y}년 · ${d.t}건<br>`+CATS.map(([k])=>`${k} ${d.c[k]||0}`).join(' · ');
-  CATS.forEach(([k,c])=>{const v=d.c[k]||0;if(!v)return;const y=yy(acc+v),h=yy(acc)-yy(acc+v)-(acc?2:0);g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" rx="${Math.min(3,w/3)}" fill="${c}"/>`;acc+=v});
+  CATS.forEach(([k,c])=>{const v=ratio&&d.t?(d.c[k]||0)*100/d.t:d.c[k]||0;if(!v)return;const y=yy(acc+v),h=yy(acc)-yy(acc+v)-(acc?1:0);g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" rx="${Math.min(3,w/3)}" fill="${c}"/>`;acc+=v});
   g+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${ph}" fill="transparent" data-tip="${esc(tipTxt)}"/>`;
   if(i%every===0)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${W<520?String(d.y).slice(2):d.y}</text>`});
  s.innerHTML=g;
  const last=data[data.length-1],gaps=data.filter((d,i)=>d.y>=2012&&i>0&&i<data.length-1&&d.t<=Math.min(data[i-1].t,data[i+1].t)/5).map(d=>d.y),msg=[];
- if(gaps.length)msg.push(`${gaps.join('·')}년은 주변 연도보다 건수가 크게 적습니다. 판결 감소가 아니라 판결서 수집 공백일 수 있어 확인이 필요합니다.`);
+ if(gaps.length)msg.push(`${gaps.join('·')}년은 수집된 판결서가 적어 실제 추세와 다를 수 있습니다.`);
  if(last&&last.y>=2025)msg.push(`${last.y}년 판결서는 분기마다 계속 추가됩니다.`);$('yearNote').textContent=msg.join(' ')}
 
 function render(){const rows=filtered(true),n=rows.length;
  const cnt={};rows.forEach(r=>{const k=cat(r.eff,r);cnt[k]=(cnt[k]||0)+1});
  const guilty=n-(cnt['무죄·형 미확인']||0),jail=cnt['실형']||0,sus=cnt['집행유예']||0;
- $('kpis').innerHTML=[[n+'건','최종 판결 기준 사건 수'],[pct(cnt['벌금']||0,n)+'%','벌금형 비율'],[pct(sus,n)+'%','징역 집행유예 비율'],[pct(jail,n)+'%','징역 실형 비율']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
- $('headline').textContent=n?`동물학대 판결 ${n}건 중 ${pct(cnt['벌금']||0,n)}%가 벌금형`:'조건에 맞는 판결이 없습니다';
- $('lede').textContent=`${$('y0').value}~${$('y1').value}년 선고된 동물보호법 위반(동물학대) 판결을 사건 단위로 모았습니다. 징역 실형은 ${jail}건(${pct(jail,n)}%)입니다.`;
+ $('kpis').innerHTML=[[n+'건','수록 사건'],[pct(cnt['벌금']||0,n)+'%','벌금형'],[pct(sus,n)+'%','징역형 집행유예'],[pct(jail,n)+'%','징역형 실형']].map(([b,s])=>`<div class="kpi"><b>${!n&&b.endsWith('%')?'—':b}</b><span>${s}</span></div>`).join('');
+ $('headline').innerHTML=n?`${$('fx').checked?'수록':'동물학대'} 판결 ${n}건 중<br><strong>${pct(cnt['벌금']||0,n)}%</strong>가 벌금형`:'조건에 맞는 판결이 없습니다';
+ $('period').textContent=$('y0').value+' — '+$('y1').value+'　판결 분석';
+ $('lede').hidden=true;
  $('lg').innerHTML=CATS.map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
  drawYear(rows);
  $('typeEst').hidden=!rows.some(r=>r.est.includes('type'));
@@ -203,11 +258,25 @@ function openCase(id){const r=byId[id];if(!r)return;const chain=ALL.filter(x=>x.
  ${r.link&&/^https:\/\//.test(r.link)?`<p><a href="${esc(r.link)}" target="_blank" rel="noopener">판결서 원문 보기</a></p>`:'<p class="note">이 판결서는 비실명 처리가 확인되지 않아 원문을 제공하지 않습니다.</p>'}`;
  if(!$('dlg').open)$('dlg').showModal()}
 
-function route(){const v=location.hash==='#cases'?'cases':'trend';$('v-trend').hidden=v!=='trend';$('v-cases').hidden=v!=='cases';
- $('t-trend').toggleAttribute('aria-current',v==='trend');$('t-cases').toggleAttribute('aria-current',v==='cases');
- if(v==='trend')$('t-trend').setAttribute('aria-current','page');else $('t-cases').setAttribute('aria-current','page');if(v==='trend')requestAnimationFrame(()=>drawYear(filtered(true)))}
-addEventListener('hashchange',route);
-['y0','y1','ft','fa','fx'].forEach(id=>$(id).addEventListener('change',render));
+function route(){
+ const v=location.hash==='#cases'?'cases':location.hash==='#about'?'about':'trend';
+ for(const key of ['trend','cases','about']){
+ $('v-'+key).hidden=key!==v||(!ready&&key!=='about');
+ if(key===v)$('t-'+key).setAttribute('aria-current','page');else $('t-'+key).removeAttribute('aria-current');
+ }
+ $('filters').hidden=!ready||v==='about';$('kpis').hidden=v==='about';
+ document.querySelector('header').hidden=v==='about';
+ if(v==='trend'&&ready)requestAnimationFrame(()=>drawYear(filtered(true)));
+}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+route();
+function switchUnit(value){ratio=value;$('ratio').setAttribute('aria-pressed',String(value));$('count').setAttribute('aria-pressed',String(!value));drawYear(filtered(true))}
+$('count').onclick=()=>switchUnit(false);$('ratio').onclick=()=>switchUnit(true);
+$('reset').onclick=()=>{for(const k of ['y0','ft','fa'])$(k).selectedIndex=0;$('y1').selectedIndex=$('y1').options.length-1;$('fx').checked=false;$('q').value='';$('fFinal').checked=true;render()};
+['y0','y1','ft','fa','fx'].forEach(id=>$(id).addEventListener('change',()=>{
+ if(+$('y0').value>+$('y1').value)$(id==='y0'?'y1':'y0').value=$(id).value;
+ render()
+}));
 $('q').addEventListener('input',()=>{page=0;renderCases()});$('fFinal').addEventListener('change',()=>{page=0;renderCases()});
 $('prev').onclick=()=>{page--;renderCases()};$('next').onclick=()=>{page++;renderCases()};
 $('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-id]');if(t)openCase(t.dataset.id)});
@@ -220,11 +289,11 @@ const ro=new ResizeObserver(()=>drawYear(filtered(true)));ro.observe($('yearSvg'
 const DATA_URL='https://script.google.com/macros/s/AKfycbyQ2G2mfKQryI9F_zXBWlKKOyCZ47DgPdeA768SijfabkMmK1c1Ja4lgsyc_896UU4F/exec';
 const load=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{if(d.error)throw d.error;return d});
 (DATA_URL?load(DATA_URL):Promise.reject('no-url')).then(d=>{const meta=d;ALL=d.rows||d;ALL.forEach((r,i)=>{r.uid=String(i);byId[r.uid]=r});d=ALL;
- const ys=[...new Set(d.map(year))].filter(Boolean).sort();const o=ys.map(y=>`<option>${y}</option>`).join('');
+ const ys=[...new Set(d.map(year))].filter(Boolean).sort();if(!ys.length)throw Error("No data");const o=ys.map(y=>`<option>${y}</option>`).join('');
  $('y0').innerHTML=o;$('y1').innerHTML=o;$("y0").value=ys[0];$('y1').value=ys[ys.length-1];
  const upd=meta.updatedAt?` · 데이터 갱신 ${new Date(meta.updatedAt).toLocaleDateString('ko-KR')}`:'';
  $('foot').textContent=`자료: 동물자유연대 동물학대 판결 DB (판결 ${d.length}건, ${ys[0]}~${ys[ys.length-1]}년 선고${upd}). 개인정보 보호를 위해 비실명 처리가 확인된 판결서만 원문 링크를 제공합니다.`;
- route();render()}).catch(e=>{$('lede').textContent=e==='no-url'?'페이지를 준비하고 있습니다.':'판결 데이터를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'});
+ ready=true;render();route()}).catch(e=>{ready=false;route();$('lede').hidden=false;$('lede').textContent=e==='no-url'?'페이지를 준비하고 있습니다.':'판결 데이터를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'});
 }
 </script>
 </body>
