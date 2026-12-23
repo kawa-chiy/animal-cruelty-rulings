@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동물학대 판결 DB | 동물자유연대</title>
 <style>
- :root{color-scheme:light;--navy:#03428E;--org:#F37021;--teal:#00ABB0;--gray:#A7AFB8;--bg:#fff;--panel:#f1f5fa;--ink:#17202b;--mute:#566273;--line:#d6dee8;--gap:#fff;--accent:#F37021}
+ :root{color-scheme:light;--navy:#03428E;--org:#F37021;--c-jail:#7C9FD3;--c-susp:#F7B487;--c-fine:#6CCBC9;--c-none:#E0E4EA;--head:#2C3E57;--link:#2A66AE;--bg:#fff;--panel:#f1f5fa;--ink:#2B3645;--mute:#5F6C7D;--line:#d6dee8;--gap:#fff;--accent:#F37021}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
 .band,.top{padding-inline:max(5vw,16px)}
@@ -29,11 +29,13 @@ header p{margin:12px 0 0;color:#cfe0f5}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:30px 0 34px}
 .kpi{display:flex;flex-direction:column-reverse;gap:5px}
 .kpi+.kpi{border-left:1px solid var(--line);padding-left:clamp(20px,4vw,64px)}
-.kpi b{font-size:clamp(36px,4.6vw,62px);letter-spacing:-.055em;line-height:1.1;color:var(--navy)}
+.kpi b{font-size:clamp(36px,4.6vw,62px);letter-spacing:-.055em;line-height:1.1;color:var(--head)}
 .kpi span{font-weight:700}
-.kpi+.kpi span:before{display:inline-block;content:"";width:11px;height:11px;border-radius:50%;background:var(--teal);margin-right:8px}
-.kpi:nth-child(3) span:before{background:var(--org)}
-.kpi:nth-child(4) span:before{background:var(--navy)}
+.kpi+.kpi span:before{display:inline-block;content:"";width:11px;height:11px;border-radius:50%;background:var(--c-fine);margin-right:8px}
+.kpi:nth-child(3) span:before{background:var(--c-susp)}
+.kpi:nth-child(4) span:before{background:var(--c-jail)}
+.card h2,#v-about h2,#v-about h3,.db h4{color:var(--head)}
+.db a{color:var(--link)}
 .filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .f{display:grid;gap:4px}
 select,input[type=search]{font:inherit;min-height:44px;border:1px solid #94a3b5;border-radius:6px;background:white;padding:6px 14px;color:var(--ink)}
@@ -152,7 +154,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 <div class="card"><h2>동물 종류별 판결 수</h2><p class="sub">사건 단위</p><div class="rows" id="animalRows"></div></div>
 <div class="card wide"><h2>학대 방법별 처벌 구성</h2><p class="sub">동물보호법 제10조 학대금지행위 기준 · 한 사건에 여러 방법이 있으면 각각 셈</p><div class="rows" id="methRows"></div></div>
 <div class="card"><h2>벌금액 분포</h2><p class="sub" id="fineSub"></p><div class="rows" id="fineRows"></div></div>
-<div class="card"><h2>징역 기간 분포</h2><p class="sub" id="prisonSub"></p><div class="legend"><span><i style="background:var(--navy)"></i>실형</span><span><i style="background:var(--org)"></i>집행유예</span></div><div class="rows" id="prisonRows"></div></div>
+<div class="card"><h2>징역 기간 분포</h2><p class="sub" id="prisonSub"></p><div class="legend"><span><i style="background:var(--c-jail)"></i>실형</span><span><i style="background:var(--c-susp)"></i>집행유예</span></div><div class="rows" id="prisonRows"></div></div>
 </div>
 <p class="note">형량은 판결 DB의 벌금액·징역·집행유예 숫자 열 기준입니다. 다른 죄와 함께 선고된 경우 전체 형이며, 피고인이 여럿이면 가장 무거운 형, 원심파기 시 파기 후 형, 항소·상고기각 시 원심 형을 썼습니다.</p>
 </section>
@@ -179,7 +181,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATS=[['실형','var(--navy)'],['집행유예','var(--org)'],['벌금','var(--teal)'],['무죄·형 미확인','var(--gray)']];
+const CATS=[['실형','var(--c-jail)'],['집행유예','var(--c-susp)'],['벌금','var(--c-fine)'],['무죄·형 미확인','var(--c-none)']];
 const col=Object.fromEntries(CATS);
 let ALL=[],byId={},page=0;const PER=30;
 function cat(e,r){if(e.prison)return(e.susp||e.defer==='집행유예')?'집행유예':'실형';if(e.fine)return'벌금';
@@ -228,14 +230,14 @@ function render(){const rows=filtered(true),n=rows.length;
  const mc={};rows.forEach(r=>String(r.meth||'').split(/,\s*(?![^(]*\))/).map(m=>m.trim()).filter(Boolean).forEach(m=>{(mc[m]=mc[m]||{n:0,c:{}}).n++;const k=cat(r.eff,r);mc[m].c[k]=(mc[m].c[k]||0)+1}));
  $('methRows').innerHTML=Object.entries(mc).sort((a,b)=>b[1].n-a[1].n).map(([m,v])=>stackRow(m,v.c,v.n)).join('')||'<p class="note">해당 없음</p>';
  const an={};rows.forEach(r=>{const k=r.animal&&r.animal.includes(',')?'복수 종':r.animal||'미상';an[k]=(an[k]||0)+1});
- const anS=Object.entries(an).sort((a,b)=>b[1]-a[1]),amax=anS[0]?.[1]||0;$('animalRows').innerHTML=anS.map(([k,v])=>barRow(k,v,amax,'var(--navy)')).join('');
+ const anS=Object.entries(an).sort((a,b)=>b[1]-a[1]),amax=anS[0]?.[1]||0;$('animalRows').innerHTML=anS.map(([k,v])=>barRow(k,v,amax,'var(--c-jail)')).join('');
  const fines=rows.map(r=>r.eff.fine).filter(Boolean),FB=[[0,30,'30만원 이하'],[31,50,'50만원 이하'],[51,100,'100만원 이하'],[101,200,'200만원 이하'],[201,300,'300만원 이하'],[301,500,'500만원 이하'],[501,1e9,'500만원 초과']];
  const fc=FB.map(([a,b,l])=>[l,fines.filter(v=>v>=a&&v<=b).length]),fm=Math.max(...fc.map(x=>x[1]));
- $('fineRows').innerHTML=fc.map(([l,v])=>barRow(l,v,fm,'var(--teal)')).join('');
+ $('fineRows').innerHTML=fc.map(([l,v])=>barRow(l,v,fm,'var(--c-fine)')).join('');
  $('fineSub').textContent=fines.length?`벌금이 선고된 ${fines.length}건 · 중앙값 ${median(fines)}만원`:'벌금 선고 없음';
  const pr=rows.filter(r=>r.eff.prison),PB=[[1,6,'6개월 이하'],[7,12,'7개월~1년'],[13,24,'1년 초과~2년'],[25,36,'2년 초과~3년'],[37,1e9,'3년 초과']];
  const pc=PB.map(([a,b,l])=>{const s=pr.filter(r=>r.eff.prison>=a&&r.eff.prison<=b);return[l,s.filter(r=>cat(r.eff,r)==='실형').length,s.filter(r=>cat(r.eff,r)==='집행유예').length]}),pm=Math.max(1,...pc.map(x=>x[1]+x[2]));
- $('prisonRows').innerHTML=pc.map(([l,a,b])=>`<div class="row"><span>${l}</span><div class="bar">${a?`<div style="width:${a/pm*100}%;background:var(--navy)" data-tip="${l} · 실형 ${a}건"></div>`:''}${b?`<div style="width:${b/pm*100}%;background:var(--org)" data-tip="${l} · 집행유예 ${b}건"></div>`:''}</div><span class="n">${a+b}건</span></div>`).join('');
+ $('prisonRows').innerHTML=pc.map(([l,a,b])=>`<div class="row"><span>${l}</span><div class="bar">${a?`<div style="width:${a/pm*100}%;background:var(--c-jail)" data-tip="${l} · 실형 ${a}건"></div>`:''}${b?`<div style="width:${b/pm*100}%;background:var(--c-susp)" data-tip="${l} · 집행유예 ${b}건"></div>`:''}</div><span class="n">${a+b}건</span></div>`).join('');
  $('prisonSub').textContent=pr.length?`징역이 선고된 ${pr.length}건 · 중앙값 ${median(pr.map(r=>r.eff.prison))}개월`:'징역 선고 없음';
  page=0;renderCases()}
 
